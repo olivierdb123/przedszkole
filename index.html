@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System filtrowania DNS dla przedszkoli</title>
+<style>
+  :root{
+    --navy:#1F3A5F; --navy-2:#2E5A8A; --ink:#1d2433; --muted:#5b6577; --line:#d9e0ea;
+    --bg:#f4f6fa; --card:#ffffff; --soft:#eaf1f8;
+    --green:#1f9d63; --green-soft:#e3f5ec; --red:#d64541; --red-soft:#fbe9e8;
+    --amber:#d98a1a; --amber-soft:#fdf1df; --violet:#6a4fc2; --violet-soft:#efeafb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  header{background:linear-gradient(135deg,#16304f 0%,#1F3A5F 45%,#2E5A8A 100%);color:#fff;padding:56px 0 64px}
+  header .eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.75;margin:0 0 10px}
+  header h1{font-size:40px;line-height:1.15;margin:0 0 14px;font-weight:700}
+  header p.lead{font-size:18px;max-width:760px;margin:0;opacity:.9}
+  .stats{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
+  .stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 18px;min-width:150px}
+  .stat b{display:block;font-size:24px}
+  .stat span{font-size:13px;opacity:.8}
+  section{padding:44px 0 8px}
+  h2{font-size:26px;margin:0 0 6px;color:var(--navy)}
+  .sub{color:var(--muted);margin:0 0 22px;max-width:820px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.05)}
+  /* ---------- diagram ---------- */
+  .diagram{padding:18px 18px 6px;overflow-x:auto}
+  .diagram svg{width:100%;min-width:900px;height:auto;display:block}
+  .node rect.box{fill:#fff;stroke:var(--line);stroke-width:1.5;transition:stroke .3s,fill .3s}
+  .node.on rect.box{stroke:var(--navy-2);stroke-width:2.5;fill:#f5f9ff}
+  .node.stop-bad rect.box{stroke:var(--red);stroke-width:3;fill:var(--red-soft)}
+  .node.stop-good rect.box{stroke:var(--green);stroke-width:3;fill:var(--green-soft)}
+  .node text.t{font-weight:700;font-size:14px;fill:var(--ink)}
+  .node text.s{font-size:11.5px;fill:var(--muted)}
+  .ico{fill:none;stroke:var(--navy);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .ico-fill{fill:var(--navy)}
+  .link{stroke:#b9c4d4;stroke-width:3;fill:none}
+  .flow{stroke:var(--navy-2);stroke-width:3;fill:none;stroke-dasharray:4 12;animation:flow 1.4s linear infinite;opacity:.55}
+  .feed{stroke:var(--violet);stroke-width:2.5;fill:none;stroke-dasharray:5 7;animation:flow 1.2s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-32}}
+  .zone{fill:none;stroke-width:1.5;stroke-dasharray:6 6;rx:18}
+  .zone-label{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+  .chip{font-size:11px;fill:var(--ink)}
+  .chipbg{rx:9}
+  #packet{transition:none}
+  .legend{display:flex;flex-wrap:wrap;gap:18px;padding:6px 8px 14px;color:var(--muted);font-size:13px}
+  .legend i{display:inline-block;width:22px;height:0;border-top:3px dashed var(--navy-2);vertical-align:middle;margin-right:6px}
+  .legend i.v{border-top-color:var(--violet)}
+  /* ---------- simulator ---------- */
+  .sim{display:grid;grid-template-columns:330px 1fr;gap:0;margin-top:18px;overflow:hidden}
+  .sim .list{border-right:1px solid var(--line);padding:14px;background:#fafbfd}
+  .sim .list h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:6px 6px 10px}
+  .sbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:10px;padding:9px 10px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+  .sbtn:hover{background:#eef2f8}
+  .sbtn.active{background:#fff;border-color:var(--line);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .sbtn .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .sbtn code{font-family:Consolas,monospace;font-size:13px}
+  .sim .res{padding:22px 26px}
+  .verdict{display:inline-flex;align-items:center;gap:8px;font-weight:700;border-radius:999px;padding:6px 14px;font-size:14px}
+  .verdict.bad{background:var(--red-soft);color:var(--red)}
+  .verdict.good{background:var(--green-soft);color:var(--green)}
+  .res h4{font-size:22px;margin:14px 0 4px;font-family:Consolas,monospace;word-break:break-all}
+  .res .where{color:var(--muted);margin:0 0 16px}
+  .steps-trace{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+  .steps-trace li{position:relative;padding:0 0 12px 20px;opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s}
+  .steps-trace li.show{opacity:1;transform:none}
+  .steps-trace li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--navy-2)}
+  .steps-trace li.bad::before{border-color:var(--red);background:var(--red)}
+  .steps-trace li.good::before{border-color:var(--green);background:var(--green)}
+  .steps-trace b{display:block;font-size:14px}
+  .steps-trace span{font-size:13.5px;color:var(--muted)}
+  .answer{margin-top:6px;background:var(--soft);border-radius:10px;padding:10px 14px;font-size:14px}
+  .answer code{font-family:Consolas,monospace;font-weight:700}
+  /* ---------- layers ---------- */
+  .layers{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .layer{padding:22px;position:relative;overflow:hidden}
+  .layer .num{position:absolute;right:16px;top:6px;font-size:64px;font-weight:800;opacity:.07}
+  .layer .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;margin-bottom:10px}
+  .layer h3{margin:0 0 8px;font-size:19px}
+  .layer p{margin:0 0 12px;color:var(--muted);font-size:14.5px}
+  .layer ul{margin:0;padding-left:18px;font-size:14px}
+  .layer li{margin:3px 0}
+  /* ---------- update loop ---------- */
+  .loop{display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:22px 16px;position:relative}
+  .lstep{text-align:center;padding:0 10px;position:relative}
+  .lstep .c{width:54px;height:54px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;background:var(--violet-soft);color:var(--violet);font-weight:800;font-size:18px;position:relative;z-index:1}
+  .lstep:not(:last-child)::after{content:"";position:absolute;top:27px;left:calc(50% + 34px);right:calc(-50% + 34px);border-top:2px dashed #c9bff0}
+  .lstep b{display:block;font-size:14.5px}
+  .lstep span{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+  .guard{display:flex;gap:12px;align-items:flex-start;margin:0 16px 18px;background:var(--amber-soft);border-radius:12px;padding:12px 16px;font-size:14px}
+  .guard b{color:#8a5208}
+  .clock{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+  .bar{padding:20px 22px}
+  .bar h3{margin:0 0 12px;font-size:16px}
+  .track{height:34px;border-radius:8px;background:#eef1f6;position:relative;overflow:hidden}
+  .fill{position:absolute;left:0;top:0;bottom:0;border-radius:8px;display:flex;align-items:center;padding-left:10px;color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
+  .ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+  /* ---------- deployment ---------- */
+  .deploy{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .dstep{padding:18px 20px;display:flex;gap:14px}
+  .dstep .n{flex:none;width:34px;height:34px;border-radius:10px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .dstep .w{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--navy-2);font-weight:700}
+  .dstep p{margin:4px 0 0;font-size:14px}
+  .dstep code{font-family:Consolas,monospace;font-size:13px;background:#f1f3f7;padding:1px 5px;border-radius:4px}
+  /* ---------- limits ---------- */
+  .limits{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .lim{padding:16px 20px;display:flex;gap:14px;align-items:flex-start}
+  .lim .i{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800}
+  .lim p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+  footer{color:var(--muted);font-size:13px;padding:40px 0 50px;text-align:center}
+  @media (max-width:900px){
+    header h1{font-size:30px}
+    .sim{grid-template-columns:1fr}.sim .list{border-right:none;border-bottom:1px solid var(--line)}
+    .layers,.deploy,.limits,.clock{grid-template-columns:1fr}
+    .loop{grid-template-columns:1fr;gap:16px}.lstep::after{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){.flow,.feed{animation:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Projekt dla przedszkoli · filtrowanie DNS</p>
+    <h1>Bezpieczny internet w przedszkolu</h1>
+    <p class="lead">Router Omada w przedszkolu, jeden serwer DNS w sieci firmy z blokadą domen z rejestru Ministerstwa Finansów, a za nim Cloudflare Zero Trust. Każde urządzenie, które połączy się z siecią, jest chronione automatycznie.</p>
+    <div class="stats">
+      <div class="stat"><b>3</b><span>warstwy ochrony</span></div>
+      <div class="stat"><b>~61 tys.</b><span>domen z rejestru MF</span></div>
+      <div class="stat"><b>co 2 h</b><span>aktualizacja rejestru</span></div>
+      <div class="stat"><b>~130</b><span>zablokowanych obejść</span></div>
+      <div class="stat"><b>0 zł</b><span>Cloudflare (plan Free)</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ======================= SCHEMAT ======================= -->
+<section>
+  <h2>Jak to działa</h2>
+  <p class="sub">Zanim strona się otworzy, urządzenie pyta DNS o jej adres. To pytanie przechodzi przez wszystkie trzy warstwy. Kliknij przykład poniżej, żeby zobaczyć, gdzie zostanie zatrzymane.</p>
+
+  <div class="card diagram">
+    <svg viewBox="0 0 1120 470" role="img" aria-label="Schemat systemu: urządzenia, Wi-Fi, router Omada, serwer DNS firmy, Cloudflare Zero Trust, internet">
+      <!-- strefy -->
+      <rect class="zone" x="10" y="150" width="500" height="270" stroke="#2E5A8A"/>
+      <text class="zone-label" x="30" y="176" fill="#2E5A8A">Przedszkole</text>
+      <rect class="zone" x="535" y="150" width="210" height="270" stroke="#6a4fc2"/>
+      <text class="zone-label" x="555" y="176" fill="#6a4fc2">Sieć firmy</text>
+      <rect class="zone" x="770" y="150" width="340" height="270" stroke="#8a94a6"/>
+      <text class="zone-label" x="790" y="176" fill="#6b7587">Internet</text>
+
+      <!-- rejestr MF -->
+      <g>
+        <rect x="545" y="22" width="190" height="72" rx="14" fill="#efeafb" stroke="#c9bff0" stroke-width="1.5"/>
+        <g transform="translate(562,40)"><path class="ico" style="stroke:#6a4fc2" d="M2 34h32M5 30V14M13 30V14M23 30V14M31 30V14M0 12 18 2l18 10z"/></g>
+        <text x="610" y="52" font-weight="700" font-size="14" fill="#1d2433">Rejestr MF</text>
+        <text x="610" y="70" font-size="11.5" fill="#5b6577">hazard.mf.gov.pl</text>
+      </g>
+      <path class="feed" d="M640 94 V208"/>
+      <rect x="652" y="110" width="62" height="22" rx="11" fill="#6a4fc2"/>
+      <text x="683" y="125" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">co 2 h</text>
+
+      <!-- linie -->
+      <path class="link" d="M155 270 H185 M325 270 H355 M495 270 H570 M710 270 H785 M925 270 H965"/>
+      <path class="flow" d="M155 270 H185 M325 270 H355 M495 270 H570 M710 270 H785 M925 270 H965"/>
+
+      <!-- węzły -->
+      <g class="node" id="n0" transform="translate(15,210)">
+        <rect class="box" width="140" height="120" rx="14"/>
+        <g transform="translate(46,16)">
+          <rect class="ico" x="0" y="2" width="20" height="34" rx="4"/><circle class="ico-fill" cx="10" cy="31" r="1.6"/>
+          <rect class="ico" x="26" y="10" width="24" height="18" rx="2"/><path class="ico" d="M22 33h32"/>
+        </g>
+        <text class="t" x="70" y="80" text-anchor="middle">Urządzenia</text>
+        <text class="s" x="70" y="98" text-anchor="middle">telefony, tablety, PC</text>
+      </g>
+      <g class="node" id="n1" transform="translate(185,210)">
+        <rect class="box" width="140" height="120" rx="14"/>
+        <g transform="translate(52,14)">
+          <path class="ico" d="M4 14a24 24 0 0 1 32 0M10 21a14 14 0 0 1 20 0M16 28a5 5 0 0 1 8 0"/><circle class="ico-fill" cx="20" cy="34" r="2.4"/>
+        </g>
+        <text class="t" x="70" y="80" text-anchor="middle">Wi-Fi</text>
+        <text class="s" x="70" y="98" text-anchor="middle">punkt dostępowy TP-Link</text>
+      </g>
+      <g class="node" id="n2" transform="translate(355,210)">
+        <rect class="box" width="140" height="120" rx="14"/>
+        <g transform="translate(48,18)">
+          <rect class="ico" x="0" y="14" width="44" height="18" rx="4"/><path class="ico" d="M10 14V2M34 14V2"/>
+          <circle class="ico-fill" cx="9" cy="23" r="2"/><circle class="ico-fill" cx="17" cy="23" r="2"/><circle class="ico-fill" cx="25" cy="23" r="2"/>
+        </g>
+        <text class="t" x="70" y="80" text-anchor="middle">Router Omada</text>
+        <text class="s" x="70" y="98" text-anchor="middle">warstwa 3: zapora</text>
+      </g>
+      <g class="node" id="n3" transform="translate(570,210)">
+        <rect class="box" width="140" height="120" rx="14"/>
+        <g transform="translate(52,12)">
+          <rect class="ico" x="0" y="0" width="36" height="12" rx="3"/><rect class="ico" x="0" y="15" width="36" height="12" rx="3"/><rect class="ico" x="0" y="30" width="36" height="12" rx="3"/>
+          <circle class="ico-fill" cx="7" cy="6" r="1.8"/><circle class="ico-fill" cx="7" cy="21" r="1.8"/><circle class="ico-fill" cx="7" cy="36" r="1.8"/>
+        </g>
+        <text class="t" x="70" y="80" text-anchor="middle">Serwer DNS firmy</text>
+        <text class="s" x="70" y="98" text-anchor="middle">warstwa 1: rejestr MF</text>
+      </g>
+      <g class="node" id="n4" transform="translate(785,210)">
+        <rect class="box" width="140" height="120" rx="14"/>
+        <g transform="translate(44,18)">
+          <path class="ico" d="M14 34h30a10 10 0 0 0 0-20 15 15 0 0 0-29-3A11 11 0 0 0 14 34z"/>
+        </g>
+        <text class="t" x="70" y="80" text-anchor="middle">Cloudflare</text>
+        <text class="s" x="70" y="98" text-anchor="middle">warstwa 2: Zero Trust</text>
+      </g>
+      <g class="node" id="n5" transform="translate(965,210)">
+        <rect class="box" width="140" height="120" rx="14"/>
+        <g transform="translate(51,14)">
+          <circle class="ico" cx="19" cy="19" r="18"/><path class="ico" d="M1 19h36M19 1c-9 10-9 26 0 36M19 1c9 10 9 26 0 36"/>
+        </g>
+        <text class="t" x="70" y="80" text-anchor="middle">Strona WWW</text>
+        <text class="s" x="70" y="98" text-anchor="middle">otwiera się normalnie</text>
+      </g>
+
+      <!-- opisy pod węzłami -->
+      <g transform="translate(355,346)">
+        <rect class="chipbg" width="140" height="20" fill="#eaf1f8"/><text class="chip" x="70" y="14" text-anchor="middle">obcy DNS (8.8.8.8…) ✕</text>
+        <rect class="chipbg" y="24" width="140" height="20" fill="#eaf1f8"/><text class="chip" x="70" y="38" text-anchor="middle">Prywatny DNS, DoH ✕</text>
+        <rect class="chipbg" y="48" width="140" height="20" fill="#eaf1f8"/><text class="chip" x="70" y="62" text-anchor="middle">iCloud Private Relay ✕</text>
+      </g>
+      <g transform="translate(570,346)">
+        <rect class="chipbg" width="140" height="20" fill="#efeafb"/><text class="chip" x="70" y="14" text-anchor="middle">~61 tys. domen MF</text>
+        <rect class="chipbg" y="24" width="140" height="20" fill="#efeafb"/><text class="chip" x="70" y="38" text-anchor="middle">→ 145.237.235.240</text>
+      </g>
+      <g transform="translate(785,346)">
+        <rect class="chipbg" width="140" height="20" fill="#fdf1df"/><text class="chip" x="70" y="14" text-anchor="middle">18+, hazard, gry, przemoc</text>
+        <rect class="chipbg" y="24" width="140" height="20" fill="#fdf1df"/><text class="chip" x="70" y="38" text-anchor="middle">VPN-y, proxy, obejścia</text>
+        <rect class="chipbg" y="48" width="140" height="20" fill="#fdf1df"/><text class="chip" x="70" y="62" text-anchor="middle">malware, phishing</text>
+      </g>
+
+      <!-- pakiet -->
+      <g id="packet" opacity="0">
+        <circle r="13" fill="#2E5A8A" opacity=".18"/>
+        <circle r="7" fill="#2E5A8A"/>
+      </g>
+      <g id="mark" opacity="0">
+        <circle r="17" fill="#fff" stroke-width="3"/>
+        <text id="markTxt" y="6" text-anchor="middle" font-size="18" font-weight="800"></text>
+      </g>
+    </svg>
+    <div class="legend">
+      <span><i></i>pytanie DNS urządzenia</span>
+      <span><i class="v"></i>automatyczne pobieranie rejestru MF</span>
+    </div>
+  </div>
+
+  <!-- symulator -->
+  <div class="card sim">
+    <div class="list" id="scenarios">
+      <h3>Sprawdź przykład</h3>
+    </div>
+    <div class="res" id="result" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ======================= WARSTWY ======================= -->
+<section>
+  <h2>Trzy warstwy ochrony</h2>
+  <p class="sub">Każda warstwa łapie coś innego. Razem zamykają także typowe sposoby na obejście filtra.</p>
+  <div class="layers">
+    <div class="card layer">
+      <div class="num">1</div>
+      <span class="tag" style="background:var(--violet-soft);color:var(--violet)">Warstwa 1 · sprawdzana pierwsza</span>
+      <h3>Rejestr MF</h3>
+      <p>Serwer DNS w sieci firmy (Debian + Unbound). Spełnia wymóg ustawy hazardowej.</p>
+      <ul>
+        <li>blokuje wszystkie domeny z państwowego rejestru</li>
+        <li>odpowiada adresem <b>145.237.235.240</b></li>
+        <li>sam pobiera nowy rejestr co 2 godziny</li>
+        <li>jeden serwer dla wszystkich przedszkoli</li>
+      </ul>
+    </div>
+    <div class="card layer">
+      <div class="num">2</div>
+      <span class="tag" style="background:var(--amber-soft);color:#8a5208">Warstwa 2</span>
+      <h3>Cloudflare Zero Trust</h3>
+      <p>Filtr w chmurze, do którego serwer przekazuje wszystkie pozostałe pytania.</p>
+      <ul>
+        <li>kategorie: 18+, hazard, gry, przemoc</li>
+        <li>zagrożenia: malware, phishing, nowe domeny</li>
+        <li>lista ok. 130 obejść: VPN-y, proxy, obce DNS</li>
+        <li>logi zablokowanych stron</li>
+      </ul>
+    </div>
+    <div class="card layer">
+      <div class="num">3</div>
+      <span class="tag" style="background:var(--soft);color:var(--navy-2)">Warstwa 3</span>
+      <h3>Router Omada</h3>
+      <p>Pilnuje, żeby nikt nie ominął dwóch pierwszych warstw.</p>
+      <ul>
+        <li>DNS tylko do naszego serwera, obce DNS zablokowane</li>
+        <li>blokada „Prywatnego DNS” (port 853)</li>
+        <li>blokada DNS over HTTPS w przeglądarkach</li>
+        <li>blokada iCloud Private Relay na iPhone'ach</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= AKTUALIZACJA ======================= -->
+<section>
+  <h2>Automatyczna aktualizacja rejestru</h2>
+  <p class="sub">Nikt nie musi niczego klikać. Co 2 godziny serwer sam wykonuje te kroki.</p>
+  <div class="card">
+    <div class="loop">
+      <div class="lstep"><div class="c">1</div><b>Pobranie</b><span>rejestr z hazard.mf.gov.pl, połączenie szyfrowane i sprawdzone</span></div>
+      <div class="lstep"><div class="c">2</div><b>Kontrola</b><span>czy lista nie jest pusta i nie zmalała nagle o ponad 10%</span></div>
+      <div class="lstep"><div class="c">3</div><b>Nowa lista</b><span>każda domena z rejestru → 145.237.235.240</span></div>
+      <div class="lstep"><div class="c">4</div><b>Test</b><span>sprawdzenie konfiguracji przed włączeniem</span></div>
+      <div class="lstep"><div class="c">5</div><b>Włączenie</b><span>bez przerwy w działaniu, tylko gdy coś się zmieniło</span></div>
+    </div>
+    <div class="guard"><b>Bezpiecznik:</b>&nbsp;jeśli strona ministerstwa nie odpowiada albo coś pójdzie nie tak, serwer zostawia poprzednią, działającą listę. Domeny wykreślone z rejestru same się odblokują.</div>
+  </div>
+
+  <div class="clock">
+    <div class="card bar">
+      <h3>Czas na zablokowanie nowej domeny</h3>
+      <div class="track"><div class="fill" style="width:100%;background:#c7ceda;color:#1d2433">ustawa: do 48 godzin</div></div>
+      <div class="track" style="margin-top:8px"><div class="fill" style="width:4.2%;min-width:118px;background:var(--violet)">nasz serwer: 2 h</div></div>
+      <div class="ticks"><span>0 h</span><span>12 h</span><span>24 h</span><span>36 h</span><span>48 h</span></div>
+    </div>
+    <div class="card bar">
+      <h3>Co blokuje rejestr, a czego nie złapie sam Cloudflare</h3>
+      <p style="margin:0;font-size:14.5px;color:var(--muted)">W teście domena dopisana do rejestru tego samego dnia przez Cloudflare <b style="color:var(--red)">przechodziła</b>, a przez nasz serwer była już <b style="color:var(--green)">zablokowana</b>. Cloudflare blokuje hazard „ogólnie”, ale nie zna całego państwowego rejestru.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= WDROŻENIE ======================= -->
+<section>
+  <h2>Wdrożenie w przedszkolu</h2>
+  <p class="sub">W przedszkolu montujemy tylko router. Serwer DNS stoi raz w sieci firmy i obsługuje wszystkich klientów.</p>
+  <div class="deploy">
+    <div class="card dstep"><div class="n">1</div><div><div class="w">Sieć firmy</div><p>Postawić serwer DNS według instrukcji (te same 4 pliki co w teście). Robi się to raz.</p></div></div>
+    <div class="card dstep"><div class="n">2</div><div><div class="w">Cloudflare Zero Trust</div><p>Lokalizacja na publiczny adres serwera firmy. Polityki bez zmian.</p></div></div>
+    <div class="card dstep"><div class="n">3</div><div><div class="w">Omada · DHCP</div><p>Network Config → LAN → DNS Server: <code>adres serwera firmy</code></p></div></div>
+    <div class="card dstep"><div class="n">4</div><div><div class="w">Omada · WAN</div><p>Network Config → Internet → Primary DNS: <code>adres serwera firmy</code></p></div></div>
+    <div class="card dstep"><div class="n">5</div><div><div class="w">Omada · zapora</div><p>W grupie <code>DNS_Filtr</code> adresy Cloudflare zamienić na adres serwera firmy.</p></div></div>
+    <div class="card dstep"><div class="n">6</div><div><div class="w">Wi-Fi</div><p>Punkt dostępowy TP-Link adoptowany w Omadzie, sieć bez trybu gościa. Filtr działa od razu.</p></div></div>
+  </div>
+</section>
+
+</main>
+
+<footer>Na podstawie testu na routerze TP-Link Omada ER7212PC, 9–14 grudnia 2026.</footer>
+
+<script>
+const NODES = [
+  {x:85,  name:"Urządzenie"},
+  {x:255, name:"Wi-Fi"},
+  {x:425, name:"Router Omada"},
+  {x:640, name:"Serwer DNS firmy"},
+  {x:855, name:"Cloudflare Zero Trust"},
+  {x:1035,name:"Strona WWW"}
+];
+const Y = 270;
+
+const SCEN = [
+  {q:"www.iwinfortune44.com", label:"kasyno z rejestru MF", stop:3, ok:false,
+   where:"Zatrzymane przez warstwę 1: serwer DNS firmy (rejestr MF)",
+   trace:[
+     ["Urządzenie pyta o adres strony","telefon w Wi-Fi przedszkola"],
+     ["Router Omada przepuszcza","pytanie idzie do naszego serwera DNS, więc wszystko w porządku"],
+     ["Serwer DNS: domena jest w rejestrze MF","BLOKADA, Cloudflare nawet nie dostaje pytania"]],
+   answer:"Odpowiedź: <code>145.237.235.240</code>, czyli BLOKADA ministerstwa"},
+  {q:"bet365.com", label:"bukmacher spoza rejestru", stop:4, ok:false,
+   where:"Zatrzymane przez warstwę 2: Cloudflare Zero Trust",
+   trace:[
+     ["Urządzenie pyta o adres strony",""],
+     ["Router Omada przepuszcza","pytanie do naszego serwera DNS"],
+     ["Serwer DNS: brak w rejestrze MF","przekazuje pytanie do Cloudflare"],
+     ["Cloudflare: kategoria Hazard","polityka „Blokada kategorii”"]],
+   answer:"Odpowiedź: <code>0.0.0.0</code>, strona się nie otwiera"},
+  {q:"pornhub.com", label:"treści dla dorosłych", stop:4, ok:false,
+   where:"Zatrzymane przez warstwę 2: Cloudflare Zero Trust",
+   trace:[
+     ["Urządzenie pyta o adres strony",""],
+     ["Router Omada przepuszcza",""],
+     ["Serwer DNS: brak w rejestrze MF","przekazuje dalej"],
+     ["Cloudflare: kategoria 18+","polityka „Blokada kategorii”"]],
+   answer:"Odpowiedź: <code>0.0.0.0</code>, strona się nie otwiera"},
+  {q:"nordvpn.com", label:"VPN do obejścia filtra", stop:4, ok:false,
+   where:"Zatrzymane przez warstwę 2: lista obejść w Zero Trust",
+   trace:[
+     ["Urządzenie pyta o adres strony","ktoś chce pobrać VPN"],
+     ["Router Omada przepuszcza",""],
+     ["Serwer DNS: brak w rejestrze MF","przekazuje dalej"],
+     ["Cloudflare: domena na liście obejść","polityka „Blokada obejsc” (ok. 130 domen VPN, proxy, DNS)"]],
+   answer:"Odpowiedź: <code>0.0.0.0</code>, VPN nie da się pobrać ani połączyć"},
+  {q:"DNS 8.8.8.8", label:"telefon z ręcznie wpisanym DNS", stop:2, ok:false,
+   where:"Zatrzymane przez warstwę 3: zapora routera Omada",
+   trace:[
+     ["Ktoś wpisuje w telefonie własny DNS","próba ominięcia filtra"],
+     ["Router Omada: DNS tylko do naszego serwera","reguła zapory blokuje port 53 i 853 do innych serwerów"]],
+   answer:"Brak odpowiedzi, obejście nie działa"},
+  {q:"dns.google (DoH)", label:"przeglądarka z bezpiecznym DNS", stop:2, ok:false,
+   where:"Zatrzymane przez warstwę 3: router Omada",
+   trace:[
+     ["Przeglądarka próbuje DNS over HTTPS","Chrome / Edge / Firefox"],
+     ["Router Omada: znany serwer DoH","blokada po nazwie (URL Filtering) i po adresie IP"]],
+   answer:"Przeglądarka wraca do zwykłego DNS, czyli do naszego filtra"},
+  {q:"iCloud Private Relay", label:"iPhone z prywatnym przekaźnikiem", stop:2, ok:false,
+   where:"Zatrzymane przez warstwę 3: router Omada",
+   trace:[
+     ["iPhone włącza Private Relay","ukryłby ruch przed filtrem"],
+     ["Router Omada: blokada QUIC i mask.icloud.com","iPhone wyłącza przekaźnik dla tej sieci"]],
+   answer:"iPhone korzysta z naszego DNS, filtr działa"},
+  {q:"google.com", label:"zwykła strona", stop:5, ok:true,
+   where:"Przepuszczone przez wszystkie warstwy",
+   trace:[
+     ["Urządzenie pyta o adres strony",""],
+     ["Router Omada przepuszcza",""],
+     ["Serwer DNS: brak w rejestrze MF","przekazuje dalej"],
+     ["Cloudflare: strona bezpieczna","brak blokady"],
+     ["Strona się otwiera","Google, YouTube, Gmail, Wikipedia działają normalnie"]],
+   answer:"Odpowiedź: prawdziwy adres strony"}
+];
+
+const list = document.getElementById("scenarios");
+const res = document.getElementById("result");
+const packet = document.getElementById("packet");
+const mark = document.getElementById("mark");
+const markTxt = document.getElementById("markTxt");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let runId = 0;
+
+SCEN.forEach((s,i)=>{
+  const b = document.createElement("button");
+  b.className = "sbtn";
+  b.innerHTML = `<span class="dot" style="background:${s.ok?'var(--green)':'var(--red)'}"></span><span><code>${s.q}</code><br><small style="color:var(--muted)">${s.label}</small></span>`;
+  b.onclick = ()=>run(i);
+  list.appendChild(b);
+});
+
+function setNodes(upTo, stop, ok){
+  NODES.forEach((_,i)=>{
+    const g = document.getElementById("n"+i);
+    g.classList.remove("on","stop-bad","stop-good");
+    if(i<=upTo) g.classList.add("on");
+    if(i===stop && upTo>=stop) g.classList.add(ok?"stop-good":"stop-bad");
+  });
+}
+
+function run(i){
+  const s = SCEN[i], my = ++runId;
+  [...list.querySelectorAll(".sbtn")].forEach((b,j)=>b.classList.toggle("active",j===i));
+  res.innerHTML = `
+    <span class="verdict ${s.ok?'good':'bad'}">${s.ok?'✓ Strona działa':'✕ Zablokowane'}</span>
+    <h4>${s.q}</h4>
+    <p class="where">${s.where}</p>
+    <ul class="steps-trace">${s.trace.map((t,k)=>`<li class="${k===s.trace.length-1?(s.ok?'good':'bad'):''}"><b>${t[0]}</b>${t[1]?`<span>${t[1]}</span>`:''}</li>`).join("")}</ul>
+    <div class="answer">${s.answer}</div>`;
+  const items = [...res.querySelectorAll(".steps-trace li")];
+  mark.setAttribute("opacity","0");
+  setNodes(-1);
+
+  const x0 = NODES[0].x, x1 = NODES[s.stop].x;
+  const dur = reduce ? 0 : 420 * Math.max(1,s.stop);
+  const t0 = performance.now();
+  packet.setAttribute("opacity","1");
+  let shown = 0;
+  function frame(now){
+    if(my!==runId) return;
+    const p = dur ? Math.min(1,(now-t0)/dur) : 1;
+    const x = x0 + (x1-x0)*p;
+    packet.setAttribute("transform",`translate(${x},${Y})`);
+    let reached = 0;
+    NODES.forEach((n,k)=>{ if(k<=s.stop && x>=n.x-1) reached=k; });
+    setNodes(reached, s.stop, s.ok);
+    const want = Math.ceil(items.length * p);
+    while(shown<want){ items[shown++].classList.add("show"); }
+    if(p<1){ requestAnimationFrame(frame); return; }
+    items.forEach(li=>li.classList.add("show"));
+    packet.setAttribute("opacity","0");
+    mark.setAttribute("transform",`translate(${x1},${Y-78})`);
+    mark.querySelector("circle").setAttribute("stroke", s.ok?"#1f9d63":"#d64541");
+    markTxt.setAttribute("fill", s.ok?"#1f9d63":"#d64541");
+    markTxt.textContent = s.ok?"✓":"✕";
+    mark.setAttribute("opacity","1");
+  }
+  requestAnimationFrame(frame);
+}
+run(0);
+</script>
+</body>
+</html>
