@@ -22,52 +22,13 @@ a{color:inherit}
 code{font-family:"Cascadia Code",Consolas,monospace;font-size:.92em}
 .wrap{max-width:1160px;margin:0 auto;padding:0 28px}
 
-/* ---------- pasek postępu + nawigacja ---------- */
-#progress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--blue),var(--violet));z-index:60}
-nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .3s,border-color .3s,backdrop-filter .3s;border-bottom:1px solid transparent}
-nav.scrolled{background:rgba(7,11,22,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom-color:var(--border)}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.01em;text-decoration:none}
-.brand .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--blue2),var(--violet));display:grid;place-items:center;box-shadow:0 0 24px rgba(96,165,250,.35)}
-nav ul{list-style:none;display:flex;gap:4px;margin:0;padding:0}
-nav ul a{display:block;padding:7px 14px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:14px;transition:color .2s,background .2s}
-nav ul a:hover{color:var(--text)}
-nav ul a.active{color:var(--text);background:rgba(148,163,184,.12)}
-
-/* ---------- hero ---------- */
-.hero .wrap{width:100%}
-.hero{position:relative;min-height:92vh;display:flex;align-items:center;padding:120px 0 80px;overflow:hidden;isolation:isolate}
-.hero::before{content:"";position:absolute;inset:0;z-index:-2;
-  background-image:linear-gradient(rgba(148,163,184,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.06) 1px,transparent 1px);
-  background-size:56px 56px;mask-image:radial-gradient(ellipse 70% 60% at 50% 40%,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 40%,#000 30%,transparent 75%)}
-.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.55;z-index:-1;animation:float 18s ease-in-out infinite}
-.orb.a{width:520px;height:520px;background:#1d4ed8;top:-120px;left:-120px}
-.orb.b{width:440px;height:440px;background:#7c3aed;bottom:-140px;right:-80px;animation-delay:-6s;opacity:.4}
-.orb.c{width:300px;height:300px;background:#0ea5e9;top:40%;left:55%;animation-delay:-11s;opacity:.25}
-@keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-30px) scale(1.08)}66%{transform:translate(-30px,25px) scale(.95)}}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border:1px solid var(--border2);border-radius:999px;background:rgba(15,23,41,.6);font-size:13px;color:var(--muted)}
-.pill .live{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:ping 2s infinite;margin-left:4px}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}80%,100%{box-shadow:0 0 0 10px rgba(52,211,153,0)}}
-.hero h1{font-size:clamp(40px,6.4vw,76px);line-height:1.04;letter-spacing:-.025em;margin:22px 0 20px;font-weight:750}
-.grad{background:linear-gradient(100deg,#93c5fd 0%,#a78bfa 50%,#f0abfc 100%);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% auto;animation:shine 8s linear infinite}
-@keyframes shine{to{background-position:200% center}}
-.hero p.lead{font-size:clamp(17px,1.6vw,20px);color:var(--muted);max-width:680px;margin:0 0 34px}
-.cta{display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;font-weight:600;font-size:15px;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s}
-.btn.primary{background:linear-gradient(135deg,var(--blue2),#6366f1);color:#fff;box-shadow:0 8px 30px rgba(59,130,246,.35)}
-.btn.primary:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(59,130,246,.5)}
-.btn.ghost{border:1px solid var(--border2);color:var(--text)}
-.btn.ghost:hover{background:rgba(148,163,184,.08)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:64px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;max-width:880px}
-.stat{background:rgba(11,18,34,.85);padding:22px 24px}
-.stat b{display:block;font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.stat span{font-size:13.5px;color:var(--muted)}
-.scroll-hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);width:24px;height:38px;border:2px solid var(--border2);border-radius:14px}
-.scroll-hint::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--muted);animation:wheel 1.8s infinite}
-@keyframes wheel{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
-
 /* ---------- sekcje ---------- */
-section{padding:110px 0 20px;position:relative}
+section{padding:90px 0 20px;position:relative}
+section:first-of-type{padding-top:56px}
+section:last-of-type{padding-bottom:80px}
+.accent{background:linear-gradient(100deg,#93c5fd,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.types{display:flex;flex-wrap:wrap;gap:8px;margin:-22px 0 34px}
+.types span{font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--border2);color:#cfd7e6;background:rgba(148,163,184,.05)}
 .kicker{font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin:0 0 12px}
 h2{font-size:clamp(30px,3.6vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0 0 14px;font-weight:720}
 .sub{color:var(--muted);font-size:17px;max-width:680px;margin:0 0 40px}
@@ -145,60 +106,9 @@ svg.busy .ambient{opacity:.15}
 .layer li{display:flex;gap:10px;font-size:14.5px;padding:5px 0;color:#cfd7e6}
 .layer li::before{content:"";flex:none;width:16px;height:16px;margin-top:3px;border-radius:50%;background:color-mix(in srgb,var(--c) 18%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.8' fill='none' stroke='%23e7ecf5' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
 
-/* ---------- aktualizacja ---------- */
-.flow-steps{display:grid;grid-template-columns:repeat(5,1fr);position:relative;padding:34px 18px 30px}
-.flow-steps .track{position:absolute;left:10%;right:10%;top:62px;height:2px;background:var(--border)}
-.flow-steps .track i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,var(--violet),var(--blue));box-shadow:0 0 12px rgba(167,139,250,.7);transition:width 2.2s cubic-bezier(.4,0,.2,1)}
-.flow-steps.in .track i{width:100%}
-.fs{text-align:center;padding:0 12px;position:relative}
-.fs .c{width:56px;height:56px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1.5px solid var(--border2);font-weight:700;font-size:18px;color:var(--muted);position:relative;z-index:1;transition:all .5s}
-.flow-steps.in .fs .c{border-color:var(--violet);color:var(--text);background:#1b1736;box-shadow:0 0 0 6px rgba(167,139,250,.08),0 0 24px rgba(167,139,250,.35)}
-.flow-steps.in .fs:nth-child(2) .c{transition-delay:.1s}.flow-steps.in .fs:nth-child(3) .c{transition-delay:.55s}
-.flow-steps.in .fs:nth-child(4) .c{transition-delay:1s}.flow-steps.in .fs:nth-child(5) .c{transition-delay:1.45s}.flow-steps.in .fs:nth-child(6) .c{transition-delay:1.9s}
-.fs b{display:block;font-size:15.5px}
-.fs span{display:block;font-size:13.5px;color:var(--muted);margin-top:6px}
-.safety{display:flex;gap:14px;align-items:flex-start;margin:0 22px 24px;padding:16px 18px;border-radius:14px;background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.22);font-size:14.5px;color:#e9dcc0}
-.safety svg{flex:none;width:22px;height:22px;stroke:var(--amber);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
-.duo{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;margin-top:20px}
-.timebox{padding:28px}
-.timebox h3,.vs h3{margin:0 0 20px;font-size:17px}
-.bar{margin-bottom:16px}
-.bar .lbl{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);margin-bottom:8px}
-.bar .lbl b{color:var(--text)}
-.bar .tr{height:12px;border-radius:999px;background:rgba(148,163,184,.1);overflow:hidden}
-.bar .tr i{display:block;height:100%;width:0;border-radius:999px;transition:width 1.8s cubic-bezier(.2,.7,.2,1)}
-.timebox.in .bar .tr i{width:var(--w)}
-.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-top:4px}
-.vs{padding:28px}
-.vs .row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border-radius:12px;border:1px solid var(--border);margin-bottom:10px;background:rgba(148,163,184,.03)}
-.vs .row span{font-size:14.5px}
-.vs .row small{display:block;color:var(--muted);font-size:12.5px}
-.badge{font-size:12px;font-weight:700;letter-spacing:.05em;padding:5px 11px;border-radius:999px;white-space:nowrap}
-.badge.bad{color:var(--red);background:rgba(248,113,113,.12)}
-.badge.good{color:var(--green);background:rgba(52,211,153,.12)}
-.vs p{margin:12px 0 0;font-size:13.5px;color:var(--muted)}
-
-/* ---------- wdrożenie ---------- */
-.timeline{position:relative;max-width:880px}
-.timeline::before{content:"";position:absolute;left:23px;top:10px;bottom:10px;width:2px;background:linear-gradient(var(--blue),var(--violet),transparent)}
-.ts{position:relative;display:flex;gap:24px;padding:0 0 22px}
-.ts .n{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:700;background:var(--surface2);border:1px solid var(--border2);position:relative;z-index:1;transition:all .4s}
-.ts.in .n{background:linear-gradient(135deg,var(--blue2),#6366f1);border-color:transparent;box-shadow:0 6px 24px rgba(59,130,246,.35)}
-.ts .body{flex:1;padding:16px 22px;border-radius:16px;border:1px solid var(--border);background:linear-gradient(180deg,var(--surface2),var(--surface));transition:border-color .3s}
-.ts .body:hover{border-color:var(--border2)}
-.ts .w{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
-.ts p{margin:4px 0 0;font-size:15px;color:#cfd7e6}
-.ts code{background:rgba(148,163,184,.1);border:1px solid var(--border);padding:1px 7px;border-radius:6px}
-
-footer{padding:90px 0 50px;text-align:center;color:var(--dim);font-size:13.5px}
-footer .line{height:1px;background:linear-gradient(90deg,transparent,var(--border2),transparent);margin-bottom:28px}
-
 @media (max-width:900px){
-  nav ul{display:none}
-  .stats{grid-template-columns:repeat(2,1fr)}
-  .sim,.duo{grid-template-columns:1fr}.sim .pick{border-right:none;border-bottom:1px solid var(--border)}
+  .sim{grid-template-columns:1fr}.sim .pick{border-right:none;border-bottom:1px solid var(--border)}
   .layers{grid-template-columns:1fr}
-  .flow-steps{grid-template-columns:1fr;gap:22px}.flow-steps .track{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -207,51 +117,16 @@ footer .line{height:1px;background:linear-gradient(90deg,transparent,var(--borde
 </style>
 </head>
 <body>
-<div id="progress"></div>
-
-<nav id="nav">
-  <div class="wrap">
-    <a class="brand" href="#top"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/></svg></span>Bezpieczny DNS</a>
-    <ul>
-      <li><a href="#jak">Jak działa</a></li>
-      <li><a href="#warstwy">Warstwy</a></li>
-      <li><a href="#aktualizacja">Aktualizacja</a></li>
-      <li><a href="#wdrozenie">Wdrożenie</a></li>
-    </ul>
-  </div>
-</nav>
-
-<!-- ======================= HERO ======================= -->
-<header class="hero" id="top">
-  <div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
-  <div class="wrap">
-    <span class="pill reveal"><span class="live"></span>Projekt dla przedszkoli · filtrowanie DNS</span>
-    <h1 class="reveal d1">Bezpieczny internet<br><span class="grad">w każdym przedszkolu</span></h1>
-    <p class="lead reveal d2">Router Omada w przedszkolu, jeden serwer DNS w sieci firmy z blokadą domen z rejestru Ministerstwa Finansów, a za nim Cloudflare Zero Trust. Każde urządzenie, które połączy się z siecią, jest chronione automatycznie.</p>
-    <div class="cta reveal d3">
-      <a class="btn primary" href="#jak">Zobacz, jak działa
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
-      <a class="btn ghost" href="#wdrozenie">Plan wdrożenia</a>
-    </div>
-    <div class="stats reveal d4">
-      <div class="stat"><b data-count="3">3</b><span>warstwy ochrony</span></div>
-      <div class="stat"><b data-count="61" data-prefix="~" data-suffix=" tys.">~61 tys.</b><span>domen z rejestru MF</span></div>
-      <div class="stat"><b data-count="2" data-suffix=" h">2 h</b><span>co tyle aktualizacja</span></div>
-      <div class="stat"><b data-count="130" data-prefix="~">~130</b><span>zablokowanych obejść</span></div>
-    </div>
-  </div>
-  <div class="scroll-hint" aria-hidden="true"></div>
-</header>
-
 <main>
 <!-- ======================= JAK DZIAŁA ======================= -->
 <section id="jak">
   <div class="wrap">
-    <p class="kicker reveal">Jak to działa</p>
-    <h2 class="reveal d1">Każde pytanie o stronę przechodzi przez trzy warstwy</h2>
-    <p class="sub reveal d2">Zanim strona się otworzy, urządzenie pyta DNS o jej adres. Wybierz przykład poniżej i zobacz, gdzie pytanie zostanie zatrzymane.</p>
+    <p class="kicker">Jak to działa</p>
+    <h2>Każde pytanie o stronę przechodzi przez <span class="accent">trzy warstwy</span></h2>
+    <p class="sub">Oprócz ok. 61 tys. domen z rejestru MF i stron z zakazanych kategorii filtr zatrzymuje <b style="color:var(--text)">7 typów obejść</b>. Na samej liście obejść jest ok. 130 domen. Wybierz przykład i zobacz, gdzie pytanie zostanie zatrzymane.</p>
+    <div class="types"><span>obcy DNS</span><span>Prywatny DNS</span><span>DNS over HTTPS</span><span>iCloud Private Relay</span><span>VPN-y</span><span>proxy</span><span>Tor</span></div>
 
-    <div class="card diagram reveal d2">
+    <div class="card diagram">
       <svg id="dia" viewBox="0 0 1120 440" role="img" aria-label="Schemat: urządzenia, Wi-Fi, router Omada, serwer DNS firmy, Cloudflare Zero Trust, strona WWW">
         <defs>
           <radialGradient id="glowB"><stop offset="0" stop-color="#93c5fd"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></radialGradient>
@@ -354,7 +229,7 @@ footer .line{height:1px;background:linear-gradient(90deg,transparent,var(--borde
       </div>
     </div>
 
-    <div class="card sim reveal">
+    <div class="card sim">
       <div class="pick">
         <h3>Wybierz przykład</h3>
         <div class="chips" id="scenarios"></div>
@@ -414,84 +289,11 @@ footer .line{height:1px;background:linear-gradient(90deg,transparent,var(--borde
   </div>
 </section>
 
-<!-- ======================= AKTUALIZACJA ======================= -->
-<section id="aktualizacja">
-  <div class="wrap">
-    <p class="kicker reveal">Automatycznie</p>
-    <h2 class="reveal d1">Rejestr aktualizuje się sam</h2>
-    <p class="sub reveal d2">Nikt nie musi niczego klikać. Co 2 godziny serwer wykonuje te kroki.</p>
-
-    <div class="card reveal">
-      <div class="flow-steps" id="flowSteps">
-        <div class="track"><i></i></div>
-        <div class="fs"><div class="c">1</div><b>Pobranie</b><span>rejestr z hazard.mf.gov.pl, połączenie szyfrowane</span></div>
-        <div class="fs"><div class="c">2</div><b>Kontrola</b><span>lista nie jest pusta i nie zmalała nagle</span></div>
-        <div class="fs"><div class="c">3</div><b>Nowa lista</b><span>każda domena → 145.237.235.240</span></div>
-        <div class="fs"><div class="c">4</div><b>Test</b><span>sprawdzenie konfiguracji przed włączeniem</span></div>
-        <div class="fs"><div class="c">5</div><b>Włączenie</b><span>bez przerwy w działaniu</span></div>
-      </div>
-      <div class="safety">
-        <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M12 8v4M12 16h.01"/></svg>
-        <div><b>Bezpiecznik:</b> jeśli strona ministerstwa nie odpowiada albo coś pójdzie nie tak, serwer zostawia poprzednią, działającą listę. Domeny wykreślone z rejestru same się odblokują.</div>
-      </div>
-    </div>
-
-    <div class="duo">
-      <div class="card timebox reveal d1" id="timebox">
-        <h3>Czas na zablokowanie nowej domeny</h3>
-        <div class="bar"><div class="lbl"><span>Wymóg ustawy</span><b>do 48 h</b></div><div class="tr"><i style="--w:100%;background:linear-gradient(90deg,#475569,#94a3b8)"></i></div></div>
-        <div class="bar"><div class="lbl"><span>Nasz serwer</span><b style="color:var(--violet)">najpóźniej 2 h</b></div><div class="tr"><i style="--w:4.2%;background:linear-gradient(90deg,#8b5cf6,#60a5fa);box-shadow:0 0 12px rgba(167,139,250,.8)"></i></div></div>
-        <div class="ticks"><span>0 h</span><span>12 h</span><span>24 h</span><span>36 h</span><span>48 h</span></div>
-      </div>
-      <div class="card vs reveal d2">
-        <h3>Ta sama nowa domena z rejestru</h3>
-        <div class="row"><div><span>Sam Cloudflare</span><small>blokuje hazard „ogólnie”</small></div><span class="badge bad">PRZECHODZI</span></div>
-        <div class="row"><div><span>Z naszym serwerem</span><small>zna cały rejestr MF</small></div><span class="badge good">BLOKADA</span></div>
-        <p>Wynik z testu: domena dopisana do rejestru tego samego dnia.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ======================= WDROŻENIE ======================= -->
-<section id="wdrozenie">
-  <div class="wrap">
-    <p class="kicker reveal">Wdrożenie</p>
-    <h2 class="reveal d1">Sześć kroków do bezpiecznej sieci</h2>
-    <p class="sub reveal d2">W przedszkolu montujemy tylko router. Serwer DNS stoi raz w sieci firmy i obsługuje wszystkich klientów.</p>
-    <div class="timeline">
-      <div class="ts reveal"><div class="n">1</div><div class="body"><div class="w">Sieć firmy</div><p>Postawić serwer DNS z blokadą rejestru MF. Robi się to raz, dla wszystkich klientów.</p></div></div>
-      <div class="ts reveal"><div class="n">2</div><div class="body"><div class="w">Cloudflare Zero Trust</div><p>Lokalizacja na publiczny adres serwera firmy. Polityki bez zmian.</p></div></div>
-      <div class="ts reveal"><div class="n">3</div><div class="body"><div class="w">Omada · DHCP</div><p>Network Config → LAN → DNS Server: <code>adres serwera firmy</code></p></div></div>
-      <div class="ts reveal"><div class="n">4</div><div class="body"><div class="w">Omada · WAN</div><p>Network Config → Internet → Primary DNS: <code>adres serwera firmy</code></p></div></div>
-      <div class="ts reveal"><div class="n">5</div><div class="body"><div class="w">Omada · zapora</div><p>W grupie <code>DNS_Filtr</code> adresy Cloudflare zamienić na adres serwera firmy.</p></div></div>
-      <div class="ts reveal"><div class="n">6</div><div class="body"><div class="w">Wi-Fi</div><p>Punkt dostępowy TP-Link adoptowany w Omadzie, sieć bez trybu gościa. Filtr działa od razu.</p></div></div>
-    </div>
-  </div>
-</section>
 </main>
-
-<footer>
-  <div class="wrap"><div class="line"></div>Na podstawie testu na routerze TP-Link Omada ER7212PC, 9–14 grudnia 2026.</div>
-</footer>
 
 <script>
 (() => {
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/* ---------- nawigacja, pasek postępu ---------- */
-const nav = document.getElementById("nav"), bar = document.getElementById("progress");
-const onScroll = () => {
-  const h = document.documentElement;
-  bar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + "%";
-  nav.classList.toggle("scrolled", h.scrollTop > 20);
-};
-addEventListener("scroll", onScroll, {passive:true}); onScroll();
-const links = [...document.querySelectorAll("nav ul a")];
-const secObs = new IntersectionObserver(es => es.forEach(e => {
-  if (e.isIntersecting) links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id));
-}), {rootMargin:"-45% 0px -50% 0px"});
-document.querySelectorAll("main section").forEach(s => secObs.observe(s));
 
 /* ---------- pojawianie się + liczniki ---------- */
 function countUp(el){
@@ -510,7 +312,7 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   e.target.querySelectorAll?.("[data-count]").forEach(countUp);
   io.unobserve(e.target);
 }), {threshold:.15});
-document.querySelectorAll(".reveal,#flowSteps,#timebox,.ts").forEach(el => io.observe(el));
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 
 /* ---------- symulator ---------- */
 const NODES = [85,255,425,640,855,1035], Y = 270;
@@ -622,11 +424,8 @@ function run(i){
   })(t0);
 }
 
-/* pierwszy przykład startuje, gdy schemat jest widoczny */
-let started = false;
-new IntersectionObserver((es, o) => es.forEach(e => {
-  if (e.isIntersecting && !started) { started = true; setTimeout(() => run(0), 500); o.disconnect(); }
-}), {threshold:.4}).observe(svg);
+/* pierwszy przykład startuje od razu */
+setTimeout(() => run(0), 400);
 })();
 </script>
 </body>
