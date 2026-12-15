@@ -2,17 +2,18 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bezpieczny internet w przedszkolu · filtrowanie DNS</title>
 <meta name="description" content="Trzy warstwy ochrony: rejestr domen MF, Cloudflare Zero Trust i router Omada.">
 <script>document.documentElement.classList.add('js')</script>
 <style>
 :root{
-  --bg:#070b16; --bg2:#0b1222; --surface:#0f1729; --surface2:#131d33;
-  --border:rgba(148,163,184,.14); --border2:rgba(148,163,184,.24);
-  --text:#e7ecf5; --muted:#93a0b8; --dim:#65718a;
-  --blue:#60a5fa; --blue2:#3b82f6; --violet:#a78bfa; --amber:#fbbf24;
-  --green:#34d399; --red:#f87171;
+  --bg:#f5f7fb; --surface:#ffffff;
+  --border:#e2e8f1; --border2:#cbd5e3;
+  --text:#0f1b33; --muted:#526078;
+  --blue:#2563eb; --violet:#7c3aed; --amber:#b45309;
+  --green:#047857; --red:#dc2626;
   --radius:18px;
 }
 *{box-sizing:border-box}
@@ -26,7 +27,7 @@ code{font-family:"Cascadia Code",Consolas,monospace;font-size:.92em}
 section{padding:90px 0 20px;position:relative}
 section:first-of-type{padding-top:56px}
 section:last-of-type{padding-bottom:80px}
-.accent{background:linear-gradient(100deg,#93c5fd,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.accent{background:linear-gradient(100deg,#2563eb,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent}
 .vis-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:4px 10px 14px;border-bottom:1px solid var(--border);margin-bottom:10px}
 .vis-head b{display:flex;align-items:center;gap:10px;font-size:15.5px;font-weight:650}
 .vis-head b svg{width:18px;height:18px;stroke:var(--blue);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -42,7 +43,7 @@ section:last-of-type{padding-bottom:80px}
 .kicker{font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin:0 0 12px}
 h2{font-size:clamp(30px,3.6vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0 0 14px;font-weight:720}
 .sub{color:var(--muted);font-size:17px;max-width:680px;margin:0 0 40px}
-.card{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:var(--radius)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 1px 2px rgba(15,27,51,.04),0 10px 30px rgba(15,27,51,.05)}
 
 /* reveal */
 .js .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
@@ -52,18 +53,18 @@ h2{font-size:clamp(30px,3.6vw,44px);line-height:1.1;letter-spacing:-.02em;margin
 /* ---------- schemat ---------- */
 .diagram{padding:24px 20px 10px;overflow-x:auto}
 .diagram > svg{width:100%;min-width:920px;height:auto;display:block}
-.zone{fill:rgba(148,163,184,.025);stroke-width:1.2;stroke-dasharray:5 6}
+.zone{fill:#f8fafd;stroke-width:1.2;stroke-dasharray:5 6}
 .zone-label{font-size:11.5px;font-weight:700;letter-spacing:.14em}
-.link{stroke:rgba(148,163,184,.22);stroke-width:2;fill:none}
-.node .box{fill:#111a2e;stroke:rgba(148,163,184,.22);stroke-width:1.4;transition:stroke .3s,fill .3s}
+.link{stroke:#cbd5e3;stroke-width:2;fill:none}
+.node .box{fill:#ffffff;stroke:#cfd8e6;stroke-width:1.4;transition:stroke .3s,fill .3s}
 .node .t{font-weight:650;font-size:14px;fill:var(--text)}
 .node .s{font-size:11.5px;fill:var(--muted)}
-.ico{fill:none;stroke:#93c5fd;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.ico-fill{fill:#93c5fd}
-.node.on .box{stroke:var(--blue);filter:drop-shadow(0 0 10px rgba(96,165,250,.45))}
-.node.stop-bad .box{stroke:var(--red);fill:#2a1420;filter:drop-shadow(0 0 16px rgba(248,113,113,.55))}
-.node.stop-good .box{stroke:var(--green);fill:#0f2a24;filter:drop-shadow(0 0 16px rgba(52,211,153,.5))}
-.chip{font-size:11px;fill:#cbd5e1}
+.ico{fill:none;stroke:#2563eb;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ico-fill{fill:#2563eb}
+.node.on .box{stroke:var(--blue);fill:#f3f7ff;filter:drop-shadow(0 3px 8px rgba(37,99,235,.18))}
+.node.stop-bad .box{stroke:var(--red);fill:#fef2f2;filter:drop-shadow(0 4px 12px rgba(220,38,38,.25))}
+.node.stop-good .box{stroke:var(--green);fill:#ecfdf5;filter:drop-shadow(0 4px 12px rgba(5,150,105,.25))}
+.chip{font-size:11px;fill:#334155}
 .ambient{transition:opacity .4s}
 svg.busy .ambient{opacity:0}
 .legend{display:flex;flex-wrap:wrap;gap:22px;padding:8px 10px 10px;color:var(--muted);font-size:13px}
@@ -74,36 +75,36 @@ svg.busy .ambient{opacity:0}
 .sim .pick{padding:26px;border-right:1px solid var(--border)}
 .sim h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 16px;font-weight:700}
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sbtn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:rgba(148,163,184,.03);transition:border-color .2s,background .2s,transform .2s}
-.sbtn:hover{border-color:var(--border2);background:rgba(148,163,184,.07);transform:translateY(-1px)}
+.sbtn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:#fff;transition:border-color .2s,background .2s,transform .2s}
+.sbtn:hover{border-color:var(--border2);background:#f5f8fd;transform:translateY(-1px)}
 .sbtn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.sbtn.active{border-color:rgba(96,165,250,.6);background:rgba(59,130,246,.1)}
+.sbtn.active{border-color:#2563eb;background:#eff5ff}
 .sbtn code{font-size:13px;color:var(--text);display:flex;align-items:center;gap:8px}
-.sbtn code::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);flex:none}
+.sbtn code::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
 .sbtn small{color:var(--muted);font-size:12px;padding-left:15px}
 .sim .out{padding:26px 30px;min-height:360px}
 .verdict{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13px;letter-spacing:.04em;border-radius:999px;padding:6px 14px}
-.verdict.bad{background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.3)}
-.verdict.good{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.3)}
+.verdict.bad{background:#fef2f2;color:var(--red);border:1px solid #fecaca}
+.verdict.good{background:#ecfdf5;color:var(--green);border:1px solid #a7f3d0}
 .out h4{font-size:24px;margin:16px 0 4px;font-family:"Cascadia Code",Consolas,monospace;font-weight:600;word-break:break-all}
 .out .where{color:var(--muted);margin:0 0 22px;font-size:15px}
 .trace{list-style:none;margin:0;padding:0;position:relative}
 .trace::before{content:"";position:absolute;left:5px;top:8px;bottom:12px;width:2px;background:var(--border)}
 .trace li{position:relative;padding:0 0 14px 26px;opacity:0;transform:translateX(-8px);transition:opacity .35s,transform .35s}
 .trace li.show{opacity:1;transform:none}
-.trace li::before{content:"";position:absolute;left:0;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--blue)}
-.trace li.bad::before{background:var(--red);border-color:var(--red);box-shadow:0 0 10px var(--red)}
-.trace li.good::before{background:var(--green);border-color:var(--green);box-shadow:0 0 10px var(--green)}
+.trace li::before{content:"";position:absolute;left:0;top:6px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--blue)}
+.trace li.bad::before{background:var(--red);border-color:var(--red);box-shadow:0 0 0 4px #fee2e2}
+.trace li.good::before{background:var(--green);border-color:var(--green);box-shadow:0 0 0 4px #d1fae5}
 .trace b{display:block;font-size:14.5px;font-weight:600}
 .trace span{font-size:13.5px;color:var(--muted)}
-.answer{margin-top:8px;padding:12px 16px;border-radius:12px;background:rgba(148,163,184,.06);border:1px solid var(--border);font-size:14.5px;opacity:0;transition:opacity .4s}
+.answer{margin-top:8px;padding:12px 16px;border-radius:12px;background:#f5f8fd;border:1px solid var(--border);font-size:14.5px;opacity:0;transition:opacity .4s}
 .answer.show{opacity:1}
 .answer code{color:var(--text);font-weight:700}
 
 /* ---------- warstwy ---------- */
 .layers{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .layer{padding:30px 28px;position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s}
-.layer:hover{transform:translateY(-6px);border-color:var(--border2)}
+.layer:hover{transform:translateY(-6px);border-color:var(--border2);box-shadow:0 18px 40px rgba(15,27,51,.10)}
 .layer::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(140deg,var(--c),transparent 45%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.0;transition:opacity .35s;pointer-events:none}
 .layer:hover::after{opacity:1}
 .layer .big{position:absolute;right:18px;top:4px;font-size:110px;font-weight:800;line-height:1;color:var(--c);opacity:.07}
@@ -113,8 +114,8 @@ svg.busy .ambient{opacity:0}
 .layer h3{font-size:22px;margin:6px 0 10px;letter-spacing:-.01em}
 .layer p{color:var(--muted);margin:0 0 18px;font-size:15px}
 .layer ul{list-style:none;margin:0;padding:0}
-.layer li{display:flex;gap:10px;font-size:14.5px;padding:5px 0;color:#cfd7e6}
-.layer li::before{content:"";flex:none;width:16px;height:16px;margin-top:3px;border-radius:50%;background:color-mix(in srgb,var(--c) 18%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.8' fill='none' stroke='%23e7ecf5' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+.layer li{display:flex;gap:10px;font-size:14.5px;padding:5px 0;color:#334155}
+.layer li::before{content:"";flex:none;width:16px;height:16px;margin-top:3px;border-radius:50%;background:color-mix(in srgb,var(--c) 18%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.8' fill='none' stroke='%23334155' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
 
 @media (max-width:900px){
   .sim{grid-template-columns:1fr}.sim .pick{border-right:none;border-bottom:1px solid var(--border)}
@@ -139,22 +140,22 @@ svg.busy .ambient{opacity:0}
       <div class="vis-head"><b><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Interaktywna wizualizacja działania systemu</b><span>Wybierz przykład pod schematem</span></div>
       <svg id="dia" viewBox="0 0 1120 440" role="img" aria-label="Schemat: urządzenia, Wi-Fi, router Omada, serwer DNS firmy, Cloudflare Zero Trust, strona WWW">
         <defs>
-          <radialGradient id="glowB"><stop offset="0" stop-color="#93c5fd"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></radialGradient>
-          <radialGradient id="glowV"><stop offset="0" stop-color="#ddd6fe"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient>
+          <radialGradient id="glowB"><stop offset="0" stop-color="#3b82f6" stop-opacity=".5"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></radialGradient>
+          <radialGradient id="glowV"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".5"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient>
         </defs>
         <!-- strefy -->
         <rect class="zone" x="10" y="150" width="500" height="270" rx="20" stroke="#3b82f6"/>
-        <text class="zone-label" x="32" y="178" fill="#60a5fa">PRZEDSZKOLE</text>
+        <text class="zone-label" x="32" y="178" fill="#2563eb">PRZEDSZKOLE</text>
         <rect class="zone" x="535" y="150" width="210" height="270" rx="20" stroke="#8b5cf6"/>
-        <text class="zone-label" x="557" y="178" fill="#a78bfa">SIEĆ FIRMY</text>
+        <text class="zone-label" x="557" y="178" fill="#7c3aed">SIEĆ FIRMY</text>
         <rect class="zone" x="770" y="150" width="340" height="270" rx="20" stroke="#64748b"/>
-        <text class="zone-label" x="792" y="178" fill="#94a3b8">INTERNET</text>
+        <text class="zone-label" x="792" y="178" fill="#64748b">INTERNET</text>
 
         <!-- rejestr MF -->
-        <rect x="545" y="20" width="190" height="72" rx="16" fill="#1b1736" stroke="#8b5cf6" stroke-opacity=".55"/>
-        <g transform="translate(562,38)"><path fill="none" stroke="#c4b5fd" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M2 34h32M5 30V14M13 30V14M23 30V14M31 30V14M0 12 18 2l18 10z"/></g>
-        <text x="610" y="50" font-weight="650" font-size="14" fill="#e7ecf5">Rejestr MF</text>
-        <text x="610" y="68" font-size="11.5" fill="#93a0b8">hazard.mf.gov.pl</text>
+        <rect x="545" y="20" width="190" height="72" rx="16" fill="#f5f3ff" stroke="#8b5cf6" stroke-opacity=".55"/>
+        <g transform="translate(562,38)"><path fill="none" stroke="#7c3aed" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M2 34h32M5 30V14M13 30V14M23 30V14M31 30V14M0 12 18 2l18 10z"/></g>
+        <text x="610" y="50" font-weight="650" font-size="14" fill="#0f1b33">Rejestr MF</text>
+        <text x="610" y="68" font-size="11.5" fill="#526078">hazard.mf.gov.pl</text>
         <path d="M640 92 V210" stroke="#8b5cf6" stroke-opacity=".45" stroke-width="2" stroke-dasharray="4 6" fill="none"/>
         <g id="feed" class="ambient"></g>
         <rect x="652" y="108" width="62" height="22" rx="11" fill="#7c3aed"/>
@@ -163,7 +164,7 @@ svg.busy .ambient{opacity:0}
         <!-- linia główna + ambientowe pakiety (pod węzłami) -->
         <path class="link" d="M85 270 H1035"/>
         <g id="amb" class="ambient"></g>
-        <g id="packet" opacity="0"><circle r="18" fill="url(#glowB)"/><circle r="6.5" fill="#e0f2fe"/></g>
+        <g id="packet" opacity="0"><circle r="18" fill="url(#glowB)"/><circle r="6.5" fill="#2563eb"/></g>
 
         <!-- węzły -->
         <g class="node" id="n0" transform="translate(15,210)">
@@ -205,29 +206,29 @@ svg.busy .ambient{opacity:0}
 
         <!-- opisy pod węzłami -->
         <g transform="translate(355,346)">
-          <rect width="140" height="20" rx="10" fill="rgba(59,130,246,.12)"/><text class="chip" x="70" y="14" text-anchor="middle">obcy DNS (8.8.8.8…) ✕</text>
-          <rect y="24" width="140" height="20" rx="10" fill="rgba(59,130,246,.12)"/><text class="chip" x="70" y="38" text-anchor="middle">Prywatny DNS, DoH ✕</text>
-          <rect y="48" width="140" height="20" rx="10" fill="rgba(59,130,246,.12)"/><text class="chip" x="70" y="62" text-anchor="middle">iCloud Private Relay ✕</text>
+          <rect width="140" height="20" rx="10" fill="#e4edfe"/><text class="chip" x="70" y="14" text-anchor="middle">obcy DNS (8.8.8.8…) ✕</text>
+          <rect y="24" width="140" height="20" rx="10" fill="#e4edfe"/><text class="chip" x="70" y="38" text-anchor="middle">Prywatny DNS, DoH ✕</text>
+          <rect y="48" width="140" height="20" rx="10" fill="#e4edfe"/><text class="chip" x="70" y="62" text-anchor="middle">iCloud Private Relay ✕</text>
         </g>
         <g transform="translate(570,346)">
-          <rect width="140" height="20" rx="10" fill="rgba(139,92,246,.16)"/><text class="chip" x="70" y="14" text-anchor="middle">~60 tys. domen MF</text>
-          <rect y="24" width="140" height="20" rx="10" fill="rgba(139,92,246,.16)"/><text class="chip" x="70" y="38" text-anchor="middle">→ 145.237.235.240</text>
+          <rect width="140" height="20" rx="10" fill="#ede9fe"/><text class="chip" x="70" y="14" text-anchor="middle">~60 tys. domen MF</text>
+          <rect y="24" width="140" height="20" rx="10" fill="#ede9fe"/><text class="chip" x="70" y="38" text-anchor="middle">→ 145.237.235.240</text>
         </g>
         <g transform="translate(785,346)">
-          <rect width="140" height="20" rx="10" fill="rgba(251,191,36,.12)"/><text class="chip" x="70" y="14" text-anchor="middle">18+, hazard, gry, przemoc</text>
-          <rect y="24" width="140" height="20" rx="10" fill="rgba(251,191,36,.12)"/><text class="chip" x="70" y="38" text-anchor="middle">VPN-y, proxy, obejścia</text>
-          <rect y="48" width="140" height="20" rx="10" fill="rgba(251,191,36,.12)"/><text class="chip" x="70" y="62" text-anchor="middle">malware, phishing</text>
+          <rect width="140" height="20" rx="10" fill="#fdf0d5"/><text class="chip" x="70" y="14" text-anchor="middle">18+, hazard, gry, przemoc</text>
+          <rect y="24" width="140" height="20" rx="10" fill="#fdf0d5"/><text class="chip" x="70" y="38" text-anchor="middle">VPN-y, proxy, obejścia</text>
+          <rect y="48" width="140" height="20" rx="10" fill="#fdf0d5"/><text class="chip" x="70" y="62" text-anchor="middle">malware, phishing</text>
         </g>
 
         <!-- pakiet symulacji -->
         <g id="mark" opacity="0">
-          <circle r="17" fill="#0b1222" stroke-width="2.5"/>
+          <circle r="17" fill="#ffffff" stroke-width="2.5"/>
           <text id="markTxt" y="6" text-anchor="middle" font-size="17" font-weight="800"></text>
         </g>
       </svg>
       <div class="legend">
-        <span><i style="background:#93c5fd;box-shadow:0 0 8px #60a5fa"></i>pytania DNS urządzeń</span>
-        <span><i style="background:#c4b5fd;box-shadow:0 0 8px #a78bfa"></i>automatyczne pobieranie rejestru MF</span>
+        <span><i style="background:#2563eb"></i>pytania DNS urządzeń</span>
+        <span><i style="background:#7c3aed"></i>automatyczne pobieranie rejestru MF</span>
       </div>
     </div>
 
@@ -248,7 +249,7 @@ svg.busy .ambient{opacity:0}
     <h2 class="reveal d1">Trzy warstwy, każda łapie coś innego</h2>
     <p class="sub reveal d2">Razem zamykają także typowe sposoby na obejście filtra.</p>
     <div class="layers">
-      <div class="card layer reveal d1" style="--c:#a78bfa">
+      <div class="card layer reveal d1" style="--c:#7c3aed">
         <div class="big">1</div>
         <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 18V10M10 18V10M14 18V10M19 18V10M2 8l10-5 10 5z"/></svg></div>
         <span class="tag">Warstwa 1 · pierwsza</span>
@@ -261,7 +262,7 @@ svg.busy .ambient{opacity:0}
           <li>jeden serwer dla wszystkich przedszkoli</li>
         </ul>
       </div>
-      <div class="card layer reveal d2" style="--c:#fbbf24">
+      <div class="card layer reveal d2" style="--c:#b45309">
         <div class="big">2</div>
         <div class="ic"><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z"/></svg></div>
         <span class="tag">Warstwa 2</span>
@@ -274,7 +275,7 @@ svg.busy .ambient{opacity:0}
           <li>logi zablokowanych stron</li>
         </ul>
       </div>
-      <div class="card layer reveal d3" style="--c:#60a5fa">
+      <div class="card layer reveal d3" style="--c:#2563eb">
         <div class="big">3</div>
         <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
         <span class="tag">Warstwa 3</span>
@@ -292,15 +293,15 @@ svg.busy .ambient{opacity:0}
       <h3>7 typów obejść zatrzymywanych przez system</h3>
       <p>Sposoby, którymi ktoś mógłby ominąć filtr. Każdy z nich jest zablokowany.</p>
       <div class="row">
-        <span style="--c:#60a5fa">obcy DNS</span>
-        <span style="--c:#60a5fa">Prywatny DNS</span>
-        <span style="--c:#60a5fa">DNS over HTTPS</span>
-        <span style="--c:#60a5fa">iCloud Private Relay</span>
-        <span style="--c:#fbbf24">VPN-y</span>
-        <span style="--c:#fbbf24">proxy</span>
-        <span style="--c:#fbbf24">Tor</span>
+        <span style="--c:#2563eb">obcy DNS</span>
+        <span style="--c:#2563eb">Prywatny DNS</span>
+        <span style="--c:#2563eb">DNS over HTTPS</span>
+        <span style="--c:#2563eb">iCloud Private Relay</span>
+        <span style="--c:#b45309">VPN-y</span>
+        <span style="--c:#b45309">proxy</span>
+        <span style="--c:#b45309">Tor</span>
       </div>
-      <div class="key"><span><i style="background:#60a5fa"></i>blokuje router Omada</span><span><i style="background:#fbbf24"></i>blokuje Cloudflare (lista ok. 130 domen)</span></div>
+      <div class="key"><span><i style="background:#2563eb"></i>blokuje router Omada</span><span><i style="background:#b45309"></i>blokuje Cloudflare</span></div>
     </div>
   </div>
 </section>
@@ -388,7 +389,7 @@ let runId = 0;
 SCEN.forEach((s,i) => {
   const b = document.createElement("button");
   b.className = "sbtn"; b.type = "button";
-  b.style.setProperty("--c", s.ok ? "#34d399" : "#f87171");
+  b.style.setProperty("--c", s.ok ? "#047857" : "#dc2626");
   b.innerHTML = `<code>${s.q}</code><small>${s.label}</small>`;
   b.onclick = () => run(i);
   list.appendChild(b);
@@ -434,8 +435,8 @@ function run(i){
     if (p < 1) { requestAnimationFrame(frame); return; }
     items.forEach(li => li.classList.add("show")); ans.classList.add("show");
     packet.setAttribute("opacity","0"); svg.classList.remove("busy");
-    const col = s.ok ? "#34d399" : "#f87171";
-    mark.setAttribute("transform", `translate(${NODES[s.stop]},${Y-86})`);
+    const col = s.ok ? "#047857" : "#dc2626";
+    mark.setAttribute("transform", `translate(${NODES[s.stop]+62},${Y-56})`);
     mark.querySelector("circle").setAttribute("stroke", col);
     markTxt.setAttribute("fill", col); markTxt.textContent = s.ok ? "✓" : "✕";
     mark.setAttribute("opacity","1");
@@ -450,8 +451,8 @@ function dot(parent, glow, core, r){
   g.setAttribute("opacity", "0");
   parent.appendChild(g); return g;
 }
-const lanes = [0, 1/3, 2/3].map(o => ({o, g: dot(document.getElementById("amb"), "glowB", "#bfdbfe", 3)}));
-const feedDot = dot(document.getElementById("feed"), "glowV", "#ddd6fe", 2.6);
+const lanes = [0, 1/3, 2/3].map(o => ({o, g: dot(document.getElementById("amb"), "glowB", "#2563eb", 3)}));
+const feedDot = dot(document.getElementById("feed"), "glowV", "#7c3aed", 2.6);
 const fade = p => Math.min(1, p * 8, (1 - p) * 8).toFixed(2);
 function ambient(now){
   const t = now / 7000;
